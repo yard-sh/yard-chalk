@@ -222,15 +222,15 @@ like; the app only changes for users at `yard releases publish`.
 Migrations apply themselves at deploy; you never run them by hand.
 
 The project follows the `Production` channel and starts with no sandboxes. To
-publish somewhere users can't see, create one, hold the storefront where
-it is, and ship when it looks right:
+publish somewhere users can't see, create one, give it a channel of its own
+(a second channel needs Pro), and ship when it looks right:
 
+    yard channels create Preview
     yard sandbox create preview
-    yard sandbox pin                            hold the project on what it serves
-    yard releases publish <tag>
-    yard sandbox pin <tag> --sandbox preview
-    yard service open --sandbox preview         team-only URL
-    yard sandbox unpin                          go live
+    yard sandbox channel Preview --sandbox preview
+    yard releases publish <tag> --channel Preview
+    yard service open --sandbox preview              team-only URL
+    yard channels deploy <tag> --channel Production  go live
 
 Data never moves between the project and its sandboxes: a sandbox has its
 own database and its own boards.
