@@ -229,8 +229,8 @@ publish somewhere users can't see, create one, give it a channel of its own
     yard sandbox create preview
     yard sandbox channel Preview --sandbox preview
     yard releases publish <tag> --channel Preview
-    yard service open --sandbox preview              team-only URL
-    yard channels deploy <tag> --channel Production  go live
+    yard service open --sandbox preview                   team-only URL
+    yard channels set-current <tag> --channel Production  go live
 
 Data never moves between the project and its sandboxes: a sandbox has its
 own database and its own boards.
