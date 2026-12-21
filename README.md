@@ -144,7 +144,7 @@ Two details worth knowing before editing:
 
 Pro is $6 a month, 20% less paid yearly, with a 14-day trial that needs no
 card. The landing page builds both columns from `window.yard.project.tiers`
-at runtime, so it never carries a tier id; the app's plan cards link back to
+at runtime, so it never carries a tier key; the app's plan cards link back to
 it. After a purchase the edge may report the old plan for up to a minute, so
 the app re-reads `api/me` whenever the window regains focus.
 

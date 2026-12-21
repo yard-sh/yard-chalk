@@ -1,5 +1,5 @@
 // The pricing section is complete markup; this script fills it in from
-// window.yard.project.tiers so the page never carries a tier id or a price
+// window.yard.project.tiers so the page never carries a tier key or a price
 // of its own. Yard injects embed.js, which may land before or after this
 // file, so the script waits for it briefly rather than assuming an order.
 (function () {
@@ -59,7 +59,7 @@
     var trial = card.querySelector("[data-trial]");
     var toggle = card.querySelector("#interval");
 
-    buy.dataset.tierId = tier.id;
+    buy.dataset.tier = tier.key;
     buy.textContent = "Get " + tier.name;
 
     var subscription = tier.pricing_model === "subscription";
@@ -99,7 +99,7 @@
     // Trials are per tier: the button only appears when this tier has one,
     // and it points at this tier so the redirect starts the right trial.
     if (tier.free_trial && tier.free_trial.enabled) {
-      trial.dataset.tierId = tier.id;
+      trial.dataset.tier = tier.key;
       trial.textContent = "Start a " + tier.free_trial.days + "-day trial";
       trial.hidden = false;
     }
