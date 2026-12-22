@@ -1107,7 +1107,7 @@ function json(data, status = 200) {
 
 /* --------------------------------------------------------------- logging */
 //
-// Read these back with `yard service logs` (add --since 2h). Every line
+// Read these back with `yard service logs` (add --window 2h). Every line
 // starts with [chalk] and is one event, so it greps cleanly:
 //   yard service logs | grep 'shape.put'
 //

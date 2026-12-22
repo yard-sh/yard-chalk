@@ -173,8 +173,8 @@ are independent: a board row without its room shows up empty.
 
 The service logs one line per event. Read them back with:
 
-    yard service logs --since 2h
-    yard service logs --since 2h | grep 'shape.put'
+    yard service logs --window 2h
+    yard service logs --window 2h | grep 'shape.put'
 
 Every line starts with `[chalk]` and is a single event, so it greps cleanly:
 
@@ -215,7 +215,7 @@ at pen-up. The Usage page in the dashboard shows the month so far.
     yard releases publish <tag>               publish the draft, which makes it live
     yard service open                         print/open the live app URL
     yard db query "select name, shape_count from boards"
-    yard service logs --since 2h
+    yard service logs --window 2h
 
 Nothing serves a draft release, so pushing is safe to repeat as often as you
 like; the app only changes for users at `yard releases publish`.

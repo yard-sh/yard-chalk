@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "project_slug": "chalk",
   "ignore_files": [],
   "services": [
@@ -28,7 +28,7 @@
         "key": "free",
         "name": "Free",
         "price_cents": 0,
-        "is_default": true,
+        "default": true,
         "pricing_model": "one_time",
         "description": "Three boards, five people at once"
       },
