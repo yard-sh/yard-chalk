@@ -3,11 +3,11 @@
 // No ports, no listen(): Yard runs this as a fetch handler. Requests arrive
 // with the app path rooted at "/" and trusted identity headers the edge
 // verified. Signed-in visitors carry
-//   X-Yard-User-Id, X-Yard-Email, X-Yard-Entitlement, X-Yard-Tier,
-//   X-Yard-Tier-Key, X-Yard-Sandbox
+//   Yard-User-Id, Yard-Email, Yard-Entitlement, Yard-Tier-Name,
+//   Yard-Tier-Key, Yard-Sandbox
 // and a browser that asked for a guest id (POST __yard/auth/guest) carries
-// X-Yard-Guest-Id, signed in or not. Clients can never spoof these: the edge
-// strips inbound X-Yard-* first, and `yard dev` stamps the same headers
+// Yard-Guest-Id, signed in or not. Clients can never spoof these: the edge
+// strips inbound Yard-* first, and `yard dev` stamps the same headers
 // locally from the persona you pick.
 //
 // The service is public: a signed-out visitor draws as a guest on Free, and
@@ -58,14 +58,14 @@ export default {
 
     if (url.pathname.startsWith("/api/")) {
       const started = Date.now();
-      const userId = request.headers.get("X-Yard-User-Id");
+      const userId = request.headers.get("Yard-User-Id");
       try {
         const response = await handleAPI(request, env, url);
         log("request", {
           method: request.method,
           path: redactPath(url.pathname),
           status: response.status,
-          user: userId ? shortId(userId) : request.headers.get("X-Yard-Guest-Id") ? "guest" : "-",
+          user: userId ? shortId(userId) : request.headers.get("Yard-Guest-Id") ? "guest" : "-",
           ms: Date.now() - started,
         });
         return response;
@@ -145,10 +145,10 @@ async function handleAPI(request, env, url) {
 // holds it acts as that guest), and every cursor on a board carries its
 // owner's key to everyone else there, so a guest's key is a hash of it.
 async function identity(headers) {
-  const userId = headers.get("X-Yard-User-Id") || "";
-  const guestId = headers.get("X-Yard-Guest-Id") || "";
+  const userId = headers.get("Yard-User-Id") || "";
+  const guestId = headers.get("Yard-Guest-Id") || "";
   const guest = guestId ? await guestKey(guestId) : "";
-  return { id: userId || guest, userId, guest, email: headers.get("X-Yard-Email") || "" };
+  return { id: userId || guest, userId, guest, email: headers.get("Yard-Email") || "" };
 }
 
 async function guestKey(guestId) {
@@ -197,10 +197,10 @@ async function adoptGuest(env, who) {
 // renaming the tier in .yard/settings.json; changing the key there means
 // changing PRO_TIER with it.
 function planOf(headers) {
-  const entitlement = headers.get("X-Yard-Entitlement") || "none";
+  const entitlement = headers.get("Yard-Entitlement") || "none";
   if (entitlement === "team") return "pro";
   if (entitlement !== "active" && entitlement !== "trial") return "free";
-  return headers.get("X-Yard-Tier-Key") === PRO_TIER ? "pro" : "free";
+  return headers.get("Yard-Tier-Key") === PRO_TIER ? "pro" : "free";
 }
 
 // There is no display-name header, so the first visit derives one from the
@@ -208,7 +208,7 @@ function planOf(headers) {
 // every request: that snapshot is what a board reads for its owner's limits
 // while the owner is away.
 async function ensureUser(env, headers, who) {
-  const entitlement = headers.get("X-Yard-Entitlement") || "none";
+  const entitlement = headers.get("Yard-Entitlement") || "none";
   const plan = planOf(headers);
   const row = await env.DB.prepare(
     "INSERT INTO users (id, name, email, plan, seen_at) VALUES (?1, ?2, ?3, ?4, ?5)" +
@@ -227,8 +227,8 @@ async function ensureUser(env, headers, who) {
     forget_guest: !!(who.userId && who.guest),
     plan,
     entitlement,
-    tier: headers.get("X-Yard-Tier") || "",
-    tier_key: headers.get("X-Yard-Tier-Key") || "",
+    tier: headers.get("Yard-Tier-Name") || "",
+    tier_key: headers.get("Yard-Tier-Key") || "",
     limits: LIMITS,
   };
 }
@@ -432,7 +432,7 @@ async function exportBoard(env, me, access) {
 // person may enter, look up what the board needs to know, and forward the
 // upgrade to the board's room. The X-Chalk-* headers are set here, after
 // stripping anything a client sent, so the room can trust them the way it
-// trusts X-Yard-*.
+// trusts Yard-*.
 async function connectBoard(request, env, me, access) {
   const { board, role } = access;
   const user = me.user_id;

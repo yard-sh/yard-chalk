@@ -68,7 +68,7 @@ headers, and forwards it:
     return env.BOARDS.get(env.BOARDS.idFromName(board.id)).fetch(request);
 
 That is the whole realtime route. The room trusts `X-Chalk-*` the way it
-trusts `X-Yard-*`: clients cannot reach the room directly, and the handler
+trusts `Yard-*`: clients cannot reach the room directly, and the handler
 strips anything a client sent under that prefix first.
 
 **The room is the order.** Every edit (`put`, `del`) is stored, stamped
@@ -86,13 +86,13 @@ what the board list shows. Everything else about a board (owner, members,
 link sharing) lives in the database; the shapes never leave the room.
 
 **Whose plan counts.** A service only ever sees the visitor's own tier
-(`X-Yard-Tier-Key`), so a board cannot ask the edge about its owner. Every
+(`Yard-Tier-Key`), so a board cannot ask the edge about its owner. Every
 `api/` request snapshots the caller's plan into `users.plan`, and the
 handler reads the owner's snapshot when someone else connects (the owner's
 own connection uses their live headers). Board limits (boards owned, people
 at once, shapes) follow the owner; export follows the person exporting. Pro
-is the project's team (`X-Yard-Entitlement: team`), or an `active` or
-`trial` entitlement whose `X-Yard-Tier-Key` is `pro`; everything else is
+is the project's team (`Yard-Entitlement: team`), or an `active` or
+`trial` entitlement whose `Yard-Tier-Key` is `pro`; everything else is
 Free. The tier's key is the `PRO_TIER` constant in `_service.js`. Renaming
 the tier in `settings.json` changes nothing, but changing its `key` means
 changing `PRO_TIER` too. The limits themselves are the `LIMITS` table in the
@@ -109,7 +109,7 @@ their open sockets with code 4003; turning it back on lets them back in.
 **Guests and accounts.** The service is `public`, so nobody is sent to a
 sign-in page. A signed-out visitor asks the edge for a guest id (`POST
 __yard/auth/guest`) when `api/me` answers 401, and from then on every request
-and socket from that browser carries `X-Yard-Guest-Id`. Everyone is keyed by
+and socket from that browser carries `Yard-Guest-Id`. Everyone is keyed by
 their Yard user id, or while signed out by `guest-` and a SHA-256 hash of the
 guest id. The hash matters: the guest id is the guest's credential, and every
 cursor on a board carries its owner's key to everyone else there. Guests are
